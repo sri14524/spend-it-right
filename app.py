@@ -2,6 +2,25 @@ import re, json, pandas as pd, streamlit as st
 from planner import read_goal, plan, why_not
 
 st.set_page_config(page_title="Spend It Right")
+st.markdown("""<style>
+.stApp {
+  background:
+    radial-gradient(circle at 15% 20%, rgba(124,58,237,.45), transparent 40%),
+    radial-gradient(circle at 85% 15%, rgba(20,184,166,.30), transparent 40%),
+    radial-gradient(circle at 60% 90%, rgba(236,72,153,.28), transparent 45%),
+    #111013;
+  background-size: 140% 140%;
+  animation: aurora 18s ease-in-out infinite alternate;
+}
+@keyframes aurora { to { background-position: 100% 60%, 0% 40%, 30% 0%, 0 0; } }
+.stApp, .stApp h1, .stApp h3, .stApp p { color: #F5F3FF; }
+.stApp button p, .stApp textarea { color: inherit; }
+[data-testid="stHeader"], [data-testid="stBottom"] > div { background: transparent; }
+[data-testid="stExpander"] { background: rgba(255,255,255,.07); border-radius: 12px; }
+[data-testid="stExpander"] summary:hover { background: rgba(255,255,255,.08); }
+.stApp button { background: #6D28D9; color: #fff; }
+@media (prefers-reduced-motion: reduce) { .stApp { animation: none; } }
+</style>""", unsafe_allow_html=True)
 st.title("Where should the money go?")
 c = pd.read_csv("candidates.csv")
 s = st.session_state
@@ -34,7 +53,7 @@ st.caption("Try: “Cut the budget to ₹6,00,000”, “Why not C001?”, “Re
 with st.expander("How well does the model do?"):
     st.json(json.load(open("report.json")))
 if st.button("Approve plan"):
-    s.approved = True
-if s.get("approved"):
+    s.approved = p.creator_id.tolist()
+if s.get("approved") == p.creator_id.tolist():
     st.success("Approved. Download the current plan below.")
     st.download_button("Download plan", p[["creator_id", "price", "low", "mid", "high"]].to_csv(index=False), "plan.csv")
